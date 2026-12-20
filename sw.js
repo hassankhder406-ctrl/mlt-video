@@ -1,6 +1,6 @@
 // Minimal service worker so the app can be installed. Always uses the network first,
 // so live fingerprints and updates are never stale; falls back to cache when offline.
-const C = 'basmatak-v1';
+const C = 'basmatak-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'icons/icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

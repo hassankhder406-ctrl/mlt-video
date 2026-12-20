@@ -2496,7 +2496,7 @@ var qrcode = function() {
 <script>
 {
 /* ---------- settings ---------- */
-const GOAL=300;
+const GOAL=500;
 const API='https://abacus.jasoncameron.dev', NS='galala-mlt', KEY='basmatak-live-7c41e9';
 const SB='https://euacvjrkmykmbngaloid.supabase.co/rest/v1/prints', SBH={apikey:'sb_publishable_Gk8ofOAF5Ly4jj1ZkOGW9A_5-QE8zS1','Content-Type':'application/json'};
 const PLEDGES=[
@@ -2573,12 +2573,12 @@ function startScreen(){
 /* ================= PHONE ================= */
 const setStep=n=>{['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on',i===n-1));$('stepTxt').textContent=`الخطوة ${n} من 3`;document.querySelectorAll('.steps .dots i').forEach((d,i)=>d.classList.toggle('on',i<n));scrollTo(0,0)};
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i/60*Math.PI*2,r1=86,r2=i%5?93:97;return `<line id="tk${i}" x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+r2*Math.sin(a)}" y2="${100-r2*Math.cos(a)}" stroke="#d3d9e5" stroke-width="2.4" stroke-linecap="round"/>`}).join('');
-const HOLD=6000;let t0=0,raf=0,holding=false,read=false;
+const HOLD=2000,FI=Math.floor(Math.random()*3);let t0=0,raf=0,holding=false,read=false;
 const paint=f=>{for(let i=0;i<60;i++)$('tk'+i).setAttribute('stroke',i<f*60?'#1f2f6b':'#d3d9e5');$('fillr').setAttribute('y',String(152-104*f));$('drop').setAttribute('opacity',f>=1?'1':'0');
-  const fi=Math.min(2,Math.floor(f*3));$('fh').textContent=FACTS[fi][0];$('ft').textContent=FACTS[fi][1];$('fn').textContent=`${fi+1} من 3`};
+  const fi=FI;$('fh').textContent=FACTS[fi][0];$('ft').textContent=FACTS[fi][1];$('fn').textContent=`${fi+1} من 3`};
 const loop=()=>{const f=Math.min(1,(performance.now()-t0)/HOLD);paint(f);if(f>=1){finishHold();return}raf=requestAnimationFrame(loop)};
 const down=e=>{if(read||holding)return;e.preventDefault();holding=true;t0=performance.now();$('holdmsg').textContent='جارٍ قراءة بصمتك… واصل الضغط';try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}raf=requestAnimationFrame(loop)};
-const up=()=>{if(!holding||read)return;holding=false;cancelAnimationFrame(raf);paint(0);$('holdmsg').textContent='رفعت إصبعك مبكراً، ضعه مجدداً لمدة 6 ثوانٍ'};
+const up=()=>{if(!holding||read)return;holding=false;cancelAnimationFrame(raf);paint(0);$('holdmsg').textContent='رفعت إصبعك مبكراً، ضعه مجدداً لمدة ثانيتين'};
 const finishHold=()=>{read=true;holding=false;$('holdmsg').textContent='اكتملت قراءة بصمتك ✓';try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(_){}setTimeout(()=>setStep(2),1600)};
 const h=$('holder');h.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(x=>h.addEventListener(x,up));h.addEventListener('contextmenu',e=>e.preventDefault());
 h.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e)});h.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
