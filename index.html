@@ -2489,8 +2489,8 @@ var qrcode = function() {
 {
 /* ---------- settings ---------- */
 const GOAL=300;
-const API='https://abacus.jasoncameron.dev', NS='galala-mlt', KEY='basmatak-live-606842';
-const FEED='https://ntfy.sh/galala-mlt-basmatak-live-606842', ALERTS='https://ntfy.sh/galala-mlt-basmatak-alerts-606842';
+const API='https://abacus.jasoncameron.dev', NS='galala-mlt', KEY='basmatak-live-7c41e9';
+const SB='https://euacvjrkmykmbngaloid.supabase.co/rest/v1/prints', SBH={apikey:'sb_publishable_Gk8ofOAF5Ly4jj1ZkOGW9A_5-QE8zS1','Content-Type':'application/json'};
 const PLEDGES=[
   {k:'walk',  t:'أمشي 30 دقيقة أغلب أيام الأسبوع', s:'المشي',       c:'#2f6fd6'},
   {k:'sugar', t:'أقلل المشروبات المحلّاة',         s:'تقليل السكر', c:'#d63b4a'},
@@ -2528,7 +2528,7 @@ function startScreen(){
   $('legend').innerHTML=PLEDGES.map(p=>`<div><i style="background:${p.c}"></i>${p.s}<b id="lg-${p.k}">0</b></div>`).join('');
   $('bar').innerHTML=PLEDGES.map(p=>`<i id="br-${p.k}" style="background:${p.c};width:0"></i>`).join('');
 
-  const entries=new Map();let counts={total:0},since='all',lastShown=0;
+  const entries=new Map();let counts={total:0},since=0,lastShown=0;
   const colorFor=i=>{const e=entries.get(i);if(e)return pc(e.p);
     const t=PLEDGES.reduce((s,p)=>s+(counts[p.k]||0),0)||1;const x=(i*0.6180339887)%1;let acc=0;
     for(const p of PLEDGES){acc+=(counts[p.k]||0)/t;if(x<acc)return p.c}return PLEDGES[0].c};
@@ -2552,19 +2552,14 @@ function startScreen(){
     const after=[...ul.children].find(x=>Number(x.dataset.n)<e.n);ul.insertBefore(li,after||null);
     while(ul.children.length>30)ul.lastChild.remove()};
   setInterval(()=>{if(queue.length)showTip(queue.shift());else{const l=[...entries.values()];if(l.length)showTip(l[Math.floor(Math.random()*l.length)])}},3500);
-  const pollCounts=async()=>{try{
-      const v=await Promise.all([ab('get',KEY),...PLEDGES.map(p=>ab('get',KEY+'-'+p.k))]);
-      counts={total:v[0]};PLEDGES.forEach((p,i)=>counts[p.k]=v[i+1]);render();$('status').textContent='مباشر · يتحدث تلقائياً';
-    }catch(e){$('status').textContent='غير متصل، إعادة المحاولة…'}setTimeout(pollCounts,3000)};
   const pollFeed=async()=>{try{
-      const txt=PREVIEW?LS.get('pv-feed',[]).map(d=>JSON.stringify({event:'message',id:'p'+d.n,message:JSON.stringify(d)})).join('\n'):await (await fetch(`${FEED}/json?poll=1&since=${since}`,{cache:'no-store'})).text();
-      txt.split('\n').forEach(l=>{if(!l.trim())return;let m;try{m=JSON.parse(l)}catch(e){return}if(m.event!=='message')return;since=m.id;
-        let d;try{d=JSON.parse(m.message)}catch(e){return}const n=Number(d.n);if(!n||entries.has(n))return;
+      const rows=PREVIEW?LS.get('pv-feed',[]).map((d,i)=>({id:i+1,name:d.name,pledge:d.p,pledge_text:d.t})).filter(r=>r.id>since):await (async()=>{const r=await fetch(`${SB}?select=id,name,pledge,pledge_text&id=gt.${since}&order=id.asc&limit=1000`,{headers:SBH,cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()})();
+      rows.forEach(r=>{since=Math.max(since,r.id);const m={id:r.id},d={name:r.name,t:r.pledge_text,p:r.pledge};if(entries.has(m.id))return;const n=entries.size+1;
         const name=clean(String(d.name||'').slice(0,24))||'مشارك';const t=clean(String(d.t||'').slice(0,50))||'تعهد صحي';
-        const e={n,name,t,p:PLEDGES.some(p=>p.k===d.p)?d.p:'other'};entries.set(n,e);addName(e);if(n>lastShown){queue.push(e);lastShown=n}});
-      render();
-    }catch(e){}setTimeout(pollFeed,3000)};
-  render();pollCounts();pollFeed();
+        const e={n,name,t,p:PLEDGES.some(p=>p.k===d.p)?d.p:'other'};entries.set(m.id,e);counts.total=entries.size;counts[e.p]=(counts[e.p]||0)+1;addName(e);if(n>lastShown){queue.push(e);lastShown=n}});
+      render();$('status').textContent='مباشر · يتحدث تلقائياً';
+    }catch(e){$('status').textContent='غير متصل، إعادة المحاولة…'}setTimeout(pollFeed,3000)};
+  render();pollFeed();
 }
 
 /* ================= PHONE ================= */
@@ -2594,8 +2589,8 @@ $('send').addEventListener('click',async()=>{
   if(pick==='other'){const c=$('custom').value.trim();if(c.length<3){$('err').textContent='اكتب تعهدك';return}t=clean(c);if(!t){$('err').textContent='من فضلك اكتب تعهداً مناسباً';return}}
   const btn=$('send');btn.disabled=true;btn.textContent='جارٍ الإرسال…';
   try{
-    const n=await ab('hit',KEY);ab('hit',KEY+'-'+pick).catch(()=>{});
-    if(PREVIEW){const l=LS.get('pv-feed',[]);l.push({n,name,p:pick,t});LS.set('pv-feed',l)}else{fetch(FEED,{method:'POST',body:JSON.stringify({n,name,p:pick,t})}).catch(()=>{});fetch(ALERTS,{method:'POST',body:'#'+n+' · '+name+' — '+t}).catch(()=>{})}
+    let n=1;if(PREVIEW){n=LS.get('pv-feed',[]).length+1}else{const r=await fetch(SB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},SBH),body:JSON.stringify({name:name.slice(0,40),pledge:pick,pledge_text:t.slice(0,120)})});if(!r.ok)throw Error(r.status);n=(await r.json())[0].id}
+    if(PREVIEW){const l=LS.get('pv-feed',[]);l.push({n,name,p:pick,t});LS.set('pv-feed',l)}
     const rec={n,name,t,d:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})};
     try{localStorage.setItem('basmatak',JSON.stringify(rec))}catch(_){}
     await showCert(rec);

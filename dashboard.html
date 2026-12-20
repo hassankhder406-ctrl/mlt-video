@@ -53,19 +53,19 @@ td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline
     <thead><tr><th>#</th><th>الاسم</th><th>التعهد</th><th>الوقت</th></tr></thead>
     <tbody id="rows"><tr><td colspan="4">لا توجد مشاركات بعد</td></tr></tbody>
   </table>
-  <p class="note">تُحدَّث هذه الصفحة تلقائياً كل 10 ثوانٍ وتحفظ نسخة من المشاركات على هذا الجهاز.
-  الخدمة المجانية تحتفظ بالمشاركات 12 ساعة فقط، لذلك افتح هذه الصفحة يوم الفعالية وحمّل ملف Excel في نهايتها.</p>
+  <p class="note">تُحدَّث هذه الصفحة تلقائياً كل 10 ثوانٍ.
+  كل المشاركات محفوظة في قاعدة البيانات، ويمكنك تحميل ملف Excel أو تقرير PDF في أي وقت.</p>
 </main>
 <script>
 (function(){
-  var FEED='https://ntfy.sh/galala-mlt-basmatak-live-606842';
+  var SB='https://euacvjrkmykmbngaloid.supabase.co/rest/v1/prints', SBH={apikey:'sb_publishable_Gk8ofOAF5Ly4jj1ZkOGW9A_5-QE8zS1'};
   var PLEDGES={walk:['المشي','#2f6fd6'],sugar:['تقليل السكر','#d63b4a'],check:['الفحص','#7fb33a'],other:['تعهد آخر','#8a5cc7']};
-  var LSK='basmatak-dash-606842', data={};
-  try{data=JSON.parse(localStorage.getItem(LSK))||{}}catch(e){}
+  var LSK='basmatak-dash-7c41e9', data={};
+  
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function fmtT(sec){return sec?new Date(sec*1000).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
-  function list(){return Object.keys(data).map(function(k){return data[k]}).sort(function(a,b){return a.n-b.n})}
+  function list(){var L=Object.keys(data).map(function(k){return data[k]}).sort(function(a,b){return (a.time||0)-(b.time||0)});L.forEach(function(r,i){r.n=i+1});return L}
   function render(){
     var L=list(), c={walk:0,sugar:0,check:0,other:0};
     L.forEach(function(r){if(c[r.p]!=null)c[r.p]++});
@@ -75,10 +75,8 @@ td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline
     $('rows').innerHTML=L.length?L.map(function(r){var p=PLEDGES[r.p]||['',''];return '<tr><td>'+r.n+'</td><td>'+esc(r.name)+'</td><td><i style="background:'+p[1]+'"></i>'+esc(r.t)+'</td><td>'+fmtT(r.time)+'</td></tr>'}).join(''):'<tr><td colspan="4">لا توجد مشاركات بعد</td></tr>';
   }
   function load(){
-    fetch(FEED+'/json?poll=1&since=all',{cache:'no-store'}).then(function(r){return r.text()}).then(function(txt){
-      txt.split('\n').forEach(function(l){if(!l.trim())return;var m;try{m=JSON.parse(l)}catch(e){return}if(m.event!=='message')return;
-        var d;try{d=JSON.parse(m.message)}catch(e){return}if(!d||!d.n)return;d.time=m.time;data[d.n]=d});
-      try{localStorage.setItem(LSK,JSON.stringify(data))}catch(e){}
+    fetch(SB+'?select=id,name,pledge,pledge_text,created_at&order=id.asc&limit=10000',{headers:SBH,cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(rows){
+      data={};rows.forEach(function(r){data[r.id]={id:r.id,name:r.name,p:r.pledge,t:r.pledge_text,time:Date.parse(r.created_at)/1000}});
       render();$('st').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
     }).catch(function(){render();$('st').textContent='تعذّر الاتصال، سيُعاد المحاولة…'});
   }
