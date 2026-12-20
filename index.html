@@ -2489,8 +2489,8 @@ var qrcode = function() {
 {
 /* ---------- settings ---------- */
 const GOAL=300;
-const API='https://abacus.jasoncameron.dev', NS='galala-mlt', KEY='basmatak-2026';
-const FEED='https://ntfy.sh/galala-mlt-basmatak-2026-x7q';
+const API='https://abacus.jasoncameron.dev', NS='galala-mlt', KEY='basmatak-live-606842';
+const FEED='https://ntfy.sh/galala-mlt-basmatak-live-606842', ALERTS='https://ntfy.sh/galala-mlt-basmatak-alerts-606842';
 const PLEDGES=[
   {k:'walk',  t:'أمشي 30 دقيقة أغلب أيام الأسبوع', s:'المشي',       c:'#2f6fd6'},
   {k:'sugar', t:'أقلل المشروبات المحلّاة',         s:'تقليل السكر', c:'#d63b4a'},
@@ -2507,7 +2507,7 @@ const base=location.href.split('#')[0];
 const pc=k=>(PLEDGES.find(p=>p.k===k)||PLEDGES[3]).c;
 const clean=s=>{const n=s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'');return BAD.some(w=>n.includes(w))?null:s.trim()};
 let ab=async function(op,key){const r=await fetch(`${API}/${op}/${NS}/${key}`,{cache:'no-store'});if(r.status===404)return 0;if(!r.ok)throw Error(r.status);return Number((await r.json()).value)||0};
-const PREVIEW=true;
+const PREVIEW=false;
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 if(PREVIEW){ab=async(op,key)=>{const c=LS.get('pv-'+key,0)+(op==='hit'?1:0);if(op==='hit')LS.set('pv-'+key,c);return c}}
 const fmt=n=>Number(n).toLocaleString('en');
@@ -2595,7 +2595,7 @@ $('send').addEventListener('click',async()=>{
   const btn=$('send');btn.disabled=true;btn.textContent='جارٍ الإرسال…';
   try{
     const n=await ab('hit',KEY);ab('hit',KEY+'-'+pick).catch(()=>{});
-    if(PREVIEW){const l=LS.get('pv-feed',[]);l.push({n,name,p:pick,t});LS.set('pv-feed',l)}else fetch(FEED,{method:'POST',body:JSON.stringify({n,name,p:pick,t})}).catch(()=>{});
+    if(PREVIEW){const l=LS.get('pv-feed',[]);l.push({n,name,p:pick,t});LS.set('pv-feed',l)}else{fetch(FEED,{method:'POST',body:JSON.stringify({n,name,p:pick,t})}).catch(()=>{});fetch(ALERTS,{method:'POST',body:'#'+n+' · '+name+' — '+t}).catch(()=>{})}
     const rec={n,name,t,d:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})};
     try{localStorage.setItem('basmatak',JSON.stringify(rec))}catch(_){}
     await showCert(rec);
