@@ -1,0 +1,20 @@
+{
+  "name": "بصمتك · تكنولوجيا المعامل الطبية",
+  "short_name": "بصمتك",
+  "description": "منصة بصمتك التفاعلية لليوم العالمي للسكري – برنامج تكنولوجيا المعامل الطبية، جامعة الجلالة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14259B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الشاشة الكبيرة", "url": "./#screen", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "لوحة التحكم", "url": "./dashboard.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
